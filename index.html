@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>静电场高斯定理 - 球壳电荷分布（增强版）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .theory-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .visualization-section {
+            flex: 2;
+            min-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .canvas-container {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        canvas {
+            background: #0a0a2a;
+            border-radius: 8px;
+            max-width: 100%;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .control-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+        }
+        
+        .value-display {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        
+        .interactive-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .interactive-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+        
+        .interactive-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #fdbb2d;
+        }
+        
+        .option-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .option-btn {
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .option-btn.selected {
+            background: #4CAF50;
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+        }
+        
+        .feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .feedback.correct {
+            background: rgba(76, 175, 80, 0.3);
+            color: #4CAF50;
+        }
+        
+        .feedback.incorrect {
+            background: rgba(244, 67, 54, 0.3);
+            color: #f44336;
+        }
+        
+        .steps-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .step {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .step-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #fdbb2d;
+        }
+        
+        .step-content {
+            line-height: 1.6;
+        }
+        
+        .formula {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            font-family: 'Cambria Math', serif;
+        }
+        
+        .result {
+            font-weight: bold;
+            color: #4CAF50;
+            margin-top: 10px;
+        }
+        
+        .calculation {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .charge-input {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .charge-input input {
+            flex: 1;
+            padding: 8px;
+            border-radius: 5px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .charge-input button {
+            padding: 8px 15px;
+            background: #4CAF50;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .theory-section, .visualization-section {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>静电场高斯定理</h1>
+            <p class="subtitle">球壳电荷分布的电场计算 - 增强互动版</p>
+        </header>
+        
+        <div class="content">
+            <section class="theory-section">
+                <h2>高斯定理</h2>
+                <div class="formula">
+                    ∮<sub>S</sub> E · dA = Q<sub>enc</sub> / ε<sub>0</sub>
+                </div>
+                <p>高斯定理指出：通过任意闭合曲面的电通量等于该闭合曲面内电荷的代数和除以真空介电常数。</p>
+                
+                <h3>球壳电荷分布</h3>
+                <p>考虑一个半径为R、均匀带电的球壳，总电荷量为Q。</p>
+                <p>根据对称性分析，电场方向沿径向，且大小只与到球心的距离r有关。</p>
+                
+                <h3>电场分布</h3>
+                <ul>
+                    <li>球壳内部 (r < R): E = 0</li>
+                    <li>球壳外部 (r > R): E = kQ / r²</li>
+                </ul>
+                
+                <div class="formula">
+                    k = 1/(4πε<sub>0</sub>) ≈ 9×10⁹ N·m²/C²
+                </div>
+            </section>
+            
+            <section class="visualization-section">
+                <div class="canvas-container">
+                    <canvas id="chargeCanvas" width="600" height="400"></canvas>
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="radius">球壳半径 R</label>
+                        <input type="range" id="radius" min="50" max="150" value="100">
+                        <div class="value-display" id="radiusValue">100</div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="charge">总电荷量 Q (μC)</label>
+                        <input type="range" id="charge" min="1" max="20" value="10">
+                        <div class="value-display" id="chargeValue">10 μC</div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="gaussRadius">高斯面半径 r</label>
+                        <input type="range" id="gaussRadius" min="10" max="250" value="150">
+                        <div class="value-display" id="gaussRadiusValue">150</div>
+                    </div>
+                </div>
+                
+                <div class="calculation">
+                    <h3>电场计算结果</h3>
+                    <p id="calculationResult">移动滑块查看电场计算结果</p>
+                </div>
+            </section>
+        </div>
+        
+        <section class="interactive-section">
+            <h2>互动学习</h2>
+            
+            <div class="interactive-group">
+                <div class="interactive-title">1. 对称性分析</div>
+                <p>请选择球壳电荷分布的对称性类型：</p>
+                <div class="option-buttons" id="symmetryButtons">
+                    <button class="option-btn" data-value="spherical">球对称</button>
+                    <button class="option-btn" data-value="cylindrical">柱对称</button>
+                    <button class="option-btn" data-value="planar">平面对称</button>
+                    <button class="option-btn" data-value="none">无对称性</button>
+                </div>
+                <div id="symmetryFeedback" class="feedback"></div>
+            </div>
+            
+            <div class="interactive-group">
+                <div class="interactive-title">2. 高斯面选择</div>
+                <p>请选择合适的高斯面形状：</p>
+                <div class="option-buttons" id="gaussSurfaceButtons">
+                    <button class="option-btn" data-value="sphere">球面</button>
+                    <button class="option-btn" data-value="cylinder">圆柱面</button>
+                    <button class="option-btn" data-value="cube">立方体表面</button>
+                    <button class="option-btn" data-value="custom">自定义形状</button>
+                </div>
+                <div id="gaussSurfaceFeedback" class="feedback"></div>
+            </div>
+            
+            <div class="interactive-group">
+                <div class="interactive-title">3. 高斯面内部电量计算</div>
+                <p>计算当前高斯面内部的电荷量：</p>
+                <div class="charge-input">
+                    <input type="number" id="chargeInput" placeholder="输入你的答案 (μC)">
+                    <button id="checkChargeBtn">检查答案</button>
+                </div>
+                <div id="chargeFeedback" class="feedback"></div>
+            </div>
+            
+            <div class="interactive-group">
+                <div class="interactive-title">4. 高斯定理应用</div>
+                <p>选择正确的高斯定理表达式：</p>
+                <div class="option-buttons" id="formulaButtons">
+                    <button class="option-btn" data-value="correct">E·4πr² = Q<sub>enc</sub>/ε₀</button>
+                    <button class="option-btn" data-value="wrong1">E·2πr = Q<sub>enc</sub>/ε₀</button>
+                    <button class="option-btn" data-value="wrong2">E·πr² = Q<sub>enc</sub>/ε₀</button>
+                    <button class="option-btn" data-value="wrong3">E·r = Q<sub>enc</sub>/ε₀</button>
+                </div>
+                <div id="formulaFeedback" class="feedback"></div>
+            </div>
+        </section>
+        
+        <section class="steps-section">
+            <h2>计算步骤</h2>
+            
+            <div class="step">
+                <div class="step-title">步骤 1: 对称性分析</div>
+                <div class="step-content">
+                    <p>球壳电荷分布具有球对称性，电荷均匀分布在球壳表面。</p>
+                    <p>根据对称性，电场方向沿径向，且电场强度大小只与到球心的距离r有关。</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-title">步骤 2: 选取高斯面</div>
+                <div class="step-content">
+                    <p>选择与电荷分布同心的球面作为高斯面。</p>
+                    <p>高斯面的半径为r，球壳半径为R。</p>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-title">步骤 3: 应用高斯定理</div>
+                <div class="step-content">
+                    <p>根据高斯定理：</p>
+                    <div class="formula">
+                        ∮ E · dA = E × 4πr² = Q<sub>enc</sub> / ε<sub>0</sub>
+                    </div>
+                    <p>因此：</p>
+                    <div class="formula">
+                        E = Q<sub>enc</sub> / (4πr²ε<sub>0</sub>)
+                    </div>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-title">步骤 4: 计算不同区域的电场</div>
+                <div class="step-content">
+                    <p><strong>情况 1: r < R (球壳内部)</strong></p>
+                    <p>高斯面内没有电荷，Q<sub>enc</sub> = 0</p>
+                    <div class="formula">
+                        E = 0
+                    </div>
+                    
+                    <p><strong>情况 2: r > R (球壳外部)</strong></p>
+                    <p>高斯面内包含全部电荷，Q<sub>enc</sub> = Q</p>
+                    <div class="formula">
+                        E = Q / (4πr²ε<sub>0</sub>) = kQ / r²
+                    </div>
+                    <p>其中 k = 1/(4πε<sub>0</sub>) ≈ 9×10⁹ N·m²/C²</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const canvas = document.getElementById('chargeCanvas');
+        const ctx = canvas.getContext('2d');
+        const radiusSlider = document.getElementById('radius');
+        const radiusValue = document.getElementById('radiusValue');
+        const chargeSlider = document.getElementById('charge');
+        const chargeValue = document.getElementById('chargeValue');
+        const gaussRadiusSlider = document.getElementById('gaussRadius');
+        const gaussRadiusValue = document.getElementById('gaussRadiusValue');
+        const calculationResult = document.getElementById('calculationResult');
+        
+        // 互动元素
+        const symmetryButtons = document.querySelectorAll('#symmetryButtons .option-btn');
+        const gaussSurfaceButtons = document.querySelectorAll('#gaussSurfaceButtons .option-btn');
+        const formulaButtons = document.querySelectorAll('#formulaButtons .option-btn');
+        const chargeInput = document.getElementById('chargeInput');
+        const checkChargeBtn = document.getElementById('checkChargeBtn');
+        
+        const symmetryFeedback = document.getElementById('symmetryFeedback');
+        const gaussSurfaceFeedback = document.getElementById('gaussSurfaceFeedback');
+        const formulaFeedback = document.getElementById('formulaFeedback');
+        const chargeFeedback = document.getElementById('chargeFeedback');
+        
+        // 初始参数
+        let R = parseInt(radiusSlider.value); // 球壳半径
+        let Q = parseInt(chargeSlider.value); // 总电荷量 (μC)
+        let r = parseInt(gaussRadiusSlider.value); // 高斯面半径
+        
+        // 更新显示值
+        function updateDisplayValues() {
+            radiusValue.textContent = R;
+            chargeValue.textContent = Q + ' μC';
+            gaussRadiusValue.textContent = r;
+        }
+        
+        // 绘制函数
+        function draw() {
+            // 清除画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 设置中心点
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            // 绘制坐标系
+            ctx.strokeStyle = '#555';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(centerX, 0);
+            ctx.lineTo(centerX, canvas.height);
+            ctx.moveTo(0, centerY);
+            ctx.lineTo(canvas.width, centerY);
+            ctx.stroke();
+            
+            // 绘制球壳
+            ctx.strokeStyle = '#4CAF50';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, R, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            // 绘制高斯面
+            ctx.strokeStyle = r < R ? '#FF5722' : '#2196F3';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // 绘制电场线
+            drawFieldLines(centerX, centerY, R, r);
+            
+            // 添加标签
+            ctx.fillStyle = '#fff';
+            ctx.font = '14px Arial';
+            ctx.fillText('球壳半径 R = ' + R, centerX + R + 10, centerY);
+            ctx.fillText('高斯面半径 r = ' + r, centerX + r + 10, centerY - 20);
+            
+            // 添加图例
+            ctx.fillStyle = '#4CAF50';
+            ctx.fillRect(20, 20, 20, 10);
+            ctx.fillStyle = '#fff';
+            ctx.fillText('球壳', 50, 30);
+            
+            ctx.strokeStyle = r < R ? '#FF5722' : '#2196F3';
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.rect(20, 40, 20, 10);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#fff';
+            ctx.fillText(r < R ? '高斯面 (内部)' : '高斯面 (外部)', 50, 50);
+            
+            // 计算并显示电场
+            calculateAndDisplayField();
+        }
+        
+        // 绘制电场线
+        function drawFieldLines(centerX, centerY, R, r) {
+            ctx.strokeStyle = '#FFC107';
+            ctx.lineWidth = 1;
+            
+            // 球壳内部的电场线 (无电场)
+            if (r < R) {
+                // 内部无电场线
+                return;
+            }
+            
+            // 球壳外部的电场线
+            const numLines = 12;
+            for (let i = 0; i < numLines; i++) {
+                const angle = (i / numLines) * Math.PI * 2;
+                const startX = centerX + R * Math.cos(angle);
+                const startY = centerY + R * Math.sin(angle);
+                const endX = centerX + r * Math.cos(angle);
+                const endY = centerY + r * Math.sin(angle);
+                
+                ctx.beginPath();
+                ctx.moveTo(startX, startY);
+                ctx.lineTo(endX, endY);
+                ctx.stroke();
+                
+                // 绘制箭头
+                const arrowLength = 10;
+                const arrowAngle = Math.PI / 6;
+                const lineAngle = Math.atan2(endY - startY, endX - startX);
+                
+                ctx.beginPath();
+                ctx.moveTo(endX, endY);
+                ctx.lineTo(
+                    endX - arrowLength * Math.cos(lineAngle - arrowAngle),
+                    endY - arrowLength * Math.sin(lineAngle - arrowAngle)
+                );
+                ctx.moveTo(endX, endY);
+                ctx.lineTo(
+                    endX - arrowLength * Math.cos(lineAngle + arrowAngle),
+                    endY - arrowLength * Math.sin(lineAngle + arrowAngle)
+                );
+                ctx.stroke();
+            }
+        }
+        
+        // 计算并显示电场
+        function calculateAndDisplayField() {
+            const k = 9e9; // N·m²/C²
+            const Q_si = Q * 1e-6; // 转换为库仑
+            
+            let fieldStrength, explanation;
+            
+            if (r < R) {
+                // 球壳内部
+                fieldStrength = 0;
+                explanation = `球壳内部 (r < R): 高斯面内没有电荷，Q<sub>enc</sub> = 0，因此 E = 0`;
+            } else {
+                // 球壳外部
+                fieldStrength = k * Q_si / (r * r);
+                explanation = `球壳外部 (r > R): 高斯面内包含全部电荷 Q = ${Q} μC，因此 E = kQ / r² = ${fieldStrength.toExponential(2)} N/C`;
+            }
+            
+            calculationResult.innerHTML = `
+                <p>位置: r = ${r}, R = ${R}</p>
+                <p>${explanation}</p>
+                <p class="result">电场强度 E = ${fieldStrength.toExponential(2)} N/C</p>
+            `;
+        }
+        
+        // 互动功能
+        function setupInteractiveElements() {
+            // 对称性选择
+            symmetryButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    symmetryButtons.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    if (this.dataset.value === 'spherical') {
+                        symmetryFeedback.textContent = '正确！球壳电荷分布具有球对称性。';
+                        symmetryFeedback.className = 'feedback correct';
+                    } else {
+                        symmetryFeedback.textContent = '不正确，球壳电荷分布具有球对称性。';
+                        symmetryFeedback.className = 'feedback incorrect';
+                    }
+                });
+            });
+            
+            // 高斯面选择
+            gaussSurfaceButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    gaussSurfaceButtons.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    if (this.dataset.value === 'sphere') {
+                        gaussSurfaceFeedback.textContent = '正确！对于球对称电荷分布，应选择球面作为高斯面。';
+                        gaussSurfaceFeedback.className = 'feedback correct';
+                    } else {
+                        gaussSurfaceFeedback.textContent = '不正确，对于球对称电荷分布，应选择球面作为高斯面。';
+                        gaussSurfaceFeedback.className = 'feedback incorrect';
+                    }
+                });
+            });
+            
+            // 公式选择
+            formulaButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    formulaButtons.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    if (this.dataset.value === 'correct') {
+                        formulaFeedback.textContent = '正确！对于球对称情况，高斯定理表达式为 E·4πr² = Q_enc/ε₀。';
+                        formulaFeedback.className = 'feedback correct';
+                    } else {
+                        formulaFeedback.textContent = '不正确，对于球对称情况，高斯定理表达式应为 E·4πr² = Q_enc/ε₀。';
+                        formulaFeedback.className = 'feedback incorrect';
+                    }
+                });
+            });
+            
+            // 电荷量检查
+            checkChargeBtn.addEventListener('click', function() {
+                const userAnswer = parseFloat(chargeInput.value);
+                let correctAnswer;
+                
+                if (r < R) {
+                    correctAnswer = 0; // 球壳内部
+                } else {
+                    correctAnswer = Q; // 球壳外部
+                }
+                
+                if (userAnswer === correctAnswer) {
+                    chargeFeedback.textContent = `正确！高斯面内部的电荷量为 ${correctAnswer} μC。`;
+                    chargeFeedback.className = 'feedback correct';
+                } else {
+                    chargeFeedback.textContent = `不正确。当前高斯面内部的电荷量为 ${correctAnswer} μC。`;
+                    chargeFeedback.className = 'feedback incorrect';
+                }
+            });
+        }
+        
+        // 事件监听器
+        radiusSlider.addEventListener('input', function() {
+            R = parseInt(this.value);
+            updateDisplayValues();
+            draw();
+        });
+        
+        chargeSlider.addEventListener('input', function() {
+            Q = parseInt(this.value);
+            updateDisplayValues();
+            draw();
+        });
+        
+        gaussRadiusSlider.addEventListener('input', function() {
+            r = parseInt(this.value);
+            updateDisplayValues();
+            draw();
+        });
+        
+        // 初始化
+        updateDisplayValues();
+        setupInteractiveElements();
+        draw();
+    </script>
+</body>
+</html>
